@@ -26,7 +26,8 @@ Asegúrese de tener instaladas las siguientes herramientas en su equipo:
 * **Python 3.14.10 (marque la opción *"Add Python to PATH"* durante la instalación o desde google buscando la version la 3.14.10 y elija la version de Windows 64 bits).
 * **MySQL Server** y **MySQL Workbench** (marque la version 8.0) (puede instalarlos juntos mediante el *MySQL Installer for Windows* y crea un server para que haga conexion con Python).
 * **Git** (Es necesario para clonar el repositorio).
-* **HTML** (Es la interfaz para las pantallas y ya viene instalado desde la instalacion de Python)
+* **tkinter** (Es la interfaz para las pantallas y ya viene instalado desde la instalacion de Python)
+* **tkcalendar** (Es que muestra un calendario)
 
 # Pasos para instalar el proyecto del repositorio git hub
 
@@ -64,7 +65,7 @@ GRUPO_CINCO_C-\
 1. Asegúrese de que el servicio de *MySQL* esté activo en su equipo y abra *MySQL Workbench* iniciando sesión en su conexión local (localhost, usuario root).
 eso puede editar en el archivo conexion1.py para hacer la conexion a la base de datos 
 
-# script para conectar a la base de datos
+### script para conectar a la base de datos
 
 primero buscar en el codigo al principio del archivo conexion1.py y que esta la parte (def conectar()) , debe encontrarse asi 
 ```python
