@@ -110,3 +110,8 @@ propuesta y averiguacion de como hacer las tablas segun lo pedido por la ingenie
 En esta semana teníamos programada la presentación del proyecto final. Sin embargo, antes de la entrega nos faltaba mejorar el README y la bitácora, por lo que en la tarde nos reunimos con los compañeros para corregir la redacción, ordenar los avances y dejar el documento listo para la presentación.
 ## Conclusion
 Cierre y revisión final del proyecto, con el README y la bitácora actualizados para la presentación final.
+## BITACORA 04/12/26
+El dia de hoy se hizo la actualizacion de las pantalla reporte 
+y tambien se hizo la actualizacion del readme segun las instrucciones del ingeniero 
+## CONCLUSION 
+Cierre y revion final del proyecto, con README y actualizacion de la pantalla reporte.
