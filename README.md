@@ -4,7 +4,7 @@
 
 En Aldeas Infantiles SOS, los sistemas de captación de fondos y gestión de donantes son el conjunto de estrategias, herramientas tecnológicas y procesos administrativos utilizados para obtener recursos económicos y mantener una relación sólida y transparente con quienes apoyan a la organización. 
 
-El objetivo principal es tener el programa para registrar a los padrinos en el sistema financiero para proteger los fondos de niñas, niños y adolescentes a vivir en familia.
+El objetivo principal es tener el programa para registrar a los padrinos en el sistema ya que sus donaciones sean transparentes y los fondos sean reales para las niñas, niños y adolescentes a vivir en familia.
 
 ---
 ## Participantes del grupo 
@@ -17,7 +17,7 @@ El objetivo principal es tener el programa para registrar a los padrinos en el s
 | 4 | Cori Copa Cristian Josue | Líder de Documentación, Developer | @josuecoricopa |
 | 5 | Alcoreza Mamani Pablo Sebastian | Snakero, Developer | @Sebas160710 |
 
-## Instalación paso a paso (Windows + MySQL Workbench + Python + aplicaciones)
+### Instalación paso a paso (Windows + MySQL Workbench + Python + aplicaciones)
 
 ## Requisitos previos 
 
@@ -28,17 +28,18 @@ Asegúrese de tener instaladas las siguientes herramientas en su equipo:
 * **Git** (Es necesario para clonar el repositorio).
 * **HTML** (Es la interfaz para las pantallas y ya viene instalado desde la instalacion de Python)
 
-### Pasos para instalar el proyecto del repositorio git hub
+# Pasos para instalar el proyecto del repositorio git hub
 
 ## Paso 1 clonar el proyecto 
 * **Opción A — con Git:**
   Ubíquese en la carpeta donde desea guardar sus proyectos y ejecute: 
-  # Pasos a seguir desde la terminal Visual Code
+  ### Pasos a seguir desde la terminal Visual Code
   git init -- inicia el Git hub
   ```bash
   git clone https://github.com/Alvinich/GRUPO_CINCO_C-.git
   ```
-  git cd GRUPO_CINCO_C- --para entrar a la carpeta 
+  si no estas dentro de la carpeta selecciona este paso
+  cd GRUPO_CINCO_C- --para entrar a la carpeta 
 
 * **Opción B — sin Git:**
   En la página del repositorio presione **Code** → **Download ZIP**, descomprima el archivo.
@@ -49,21 +50,23 @@ Ya agregado los archivos su estructura principal debe quedar así:
 GRUPO_CINCO_C-\
 ├── base_de_datos\
 │   └── ddbb.donaciones.sql
+│   └── datos.sql
 ├── BITACORA.md
 ├── compromiso.py
 ├── conexion1.py
 ├── main.py
-├── pagos.py
 ├── programa.py
 ├── README.md
 └── reporte.py
 ```
-### 2. Iniciar MySQL e instalar dependencias de Python
+## 2. Iniciar MySQL e instalar dependencias de Python
 
 1. Asegúrese de que el servicio de *MySQL* esté activo en su equipo y abra *MySQL Workbench* iniciando sesión en su conexión local (localhost, usuario root).
 eso puede editar en el archivo conexion1.py para hacer la conexion a la base de datos 
-# scrip para cambiar la parte del codigo 
-primero busque en el codigo al principio la parte conectar , debe encontrarse asi 
+
+# script para conectar a la base de datos
+
+primero buscar en el codigo al principio del archivo conexion1.py y que esta la parte (def conectar()) , debe encontrarse asi 
 ```python
 def conectar():
     return mysql.connector.connect(
@@ -81,7 +84,31 @@ Y la parte "tu_contraseña_aqui" coloca su contraseña que creo su servidor y as
    pip install mysql-connector-python
 es importante instalar esta libreria para hacer la conexion
 
-## ¿Qué hace ?
+## Cómo ejecutarlo
+
+1. Inicia en el sistema sea en la consola windows o la terminal powershell.
+2. Verifica que existan la base de datos y la tablas .
+3. En `conexion1.py`, coloca tu usuario y contraseña .
+4. Ejecuta:
+```bash
+python main.py
+```
+## Cómo usarlo
+
+La pantalla de registros
+
+| Acción | Pasos |
+|---|---|
+| Registrar | Llena el formulario y presiona **Guardar Datos**. |
+| Editar | Selecciona un donante, cambia los datos y presiona **Guardar Cambios**. La nueva contraseña es opcional. |
+| Eliminar | Selecciona un donante y presiona **Eliminar Seleccionado**. |
+| Buscar | Escribe en el buscador o elige un tipo. |
+| Limpiar formulario | Presiona **Cancelar** o **+ Nuevo Donante**. |
+| Recargar la tabla | Presiona **Actualizar**. |
+
+Nota: Puede descargar el archivo datos.sql para ya tener los datos 
+
+## ¿Qué hace el programa ?
 
 - **Registrar** donantes con nombre, correo, país y contraseña.
 - **Ver** los donantes en una tabla.
@@ -89,18 +116,20 @@ es importante instalar esta libreria para hacer la conexion
 - **Eliminar** el donante seleccionado, previa confirmación.
 - **Buscar** por texto y **filtrar** nombre , id y correo electronico (gmail).
 
-El **tipo de donante** se asigna automáticamente según la ciudad:
+El **donante** se asigna el departamento:
 
 | Departamento | Tipo |
 |---|---|
-| Cualquier otro de la lista
+| La Paz , Cochabamba , Chuquisaca , Pando , Beni , Santa Cruz , Oruro , Potosi y Tarija 
 
 ## Archivos.
 
 | Archivo | Función |
 |---|---|
-| `main.py` | La interfaz: formulario, tabla, botones y validaciones. |
+| `main.py` | La interfaz:formulario de registros, botones de  validaciones, eliminacionar , modificar y registrar. |
+| `programa.py` | La interfaz: un pequeño formulario que aldea donara. |
 | `conexion.py` | La comunicación con MySQL: listar, guardar y eliminar donantes. |
+
 
 ## ¿Cómo funciona?
 
@@ -108,16 +137,6 @@ El **tipo de donante** se asigna automáticamente según la ciudad:
 2. `main.py` llama a las funciones de `conexion.py`.
 3. `conexion1.py` ejecuta la consulta en la base de datos `donaciones`.
 4. La tabla de la ventana muestra los datos.
-
-## Requisitos
-
-- Python 3
-- Servidor MySQL en ejecución (puerto 3306)
-- Conector de MySQL para Python:
-
-```bash
-pip install mysql-connector-python
-```
 
 ## Base de datos
 
@@ -131,25 +150,3 @@ La aplicación usa la base de datos `donaciones` y la tabla `donante`, con estos
 | `ciudad` | ciudad |
 
 La tabla también debe permitir guardar la contraseña, según lo definido en `conexion.py`.
-
-## Cómo ejecutarlo
-
-1. Inicia en el sistema.
-2. Verifica que existan la base de datos y la tabla.
-3. En `conexion1.py`, coloca tu usuario y contraseña .
-4. Ejecuta:
-
-```bash
-python main.py.
-```
-
-## Cómo usarlo
-
-| Acción | Pasos |
-|---|---|
-| Registrar | Llena el formulario y presiona **Guardar Datos**. |
-| Editar | Selecciona un donante, cambia los datos y presiona **Guardar Cambios**. La nueva contraseña es opcional. |
-| Eliminar | Selecciona un donante y presiona **Eliminar Seleccionado**. |
-| Buscar | Escribe en el buscador o elige un tipo. |
-| Limpiar formulario | Presiona **Cancelar** o **+ Nuevo Donante**. |
-| Recargar la tabla | Presiona **Actualizar**. |
