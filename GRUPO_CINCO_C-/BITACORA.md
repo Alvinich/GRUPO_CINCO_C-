@@ -106,3 +106,5 @@ mejorando algunas cosas de la base de datos y corrigiendo lo que nos dijo el ing
 ## conclusion
 afinacion del sistema con recomendacion del ingeniero y preparacion del sistema para presentacion en la parte de matematicasgit
 ## BITACORA 03/12/26
+en esta semana teniamos que presentar el proyecto final solo que nos faltaba mejorar el readme el lo trabjamos
+hoy con los compañeros en la tarde 
