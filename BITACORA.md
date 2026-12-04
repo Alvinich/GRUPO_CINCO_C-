@@ -10,7 +10,7 @@
 ●	  CORI COPA CRISTIAN JOSUE
 (Líder de Documentación, Développer)
 ●	 ALCOREZA MAMANI PABLO SEBASTIAN
-(Snakero, Développer)
+(Développer)
 # BITACORA 12/11/26
 **Actividades realizadas:**
 - Creamos la base de datos del proyecto ALDEAS INFANTILES SOS.
@@ -28,7 +28,7 @@ Ordenamos nuestras carpetas para que cada modificacion que hagamos se vea en las
 Mejora del sistema de bases de datos y avanza en el proyecto.
 mejor organizacion de carperta de nuestro sistema .
 ## BITACORA 20/11/26
-hoy trabajamos la valiacion del sistema en fuundamentos de base de datos 
+hoy trabajamos la valiacion del sistema en fuundamentos de base de datos.
 ## BITACORA 26/11/26
 lo que hicimos hoy fue mostrar el avance de la bitacora al los ingenieros y despues de la exposicion entre
 el grupo creamos 2 pantallas mas para nuestro proyecto integrando la parte de matematicas a una de esas pantallas
