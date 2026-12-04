@@ -32,6 +32,7 @@ hoy trabajamos la valiacion del sistema en fuundamentos de base de datos
 ## BITACORA 26/11/26
 lo que hicimos hoy fue mostrar el avance de la bitacora al los ingenieros y despues de la exposicion entre
 el grupo creamos 2 pantallas mas para nuestro proyecto integrando la parte de matematicas a una de esas pantallas
-## BITACORA 27/11/26 
-El dia de hoy estamos preparando nuestros proyectos y definiendo como mejorarlo y preparandolo para la exposicion del dia de hoy 
-mejorando algunas cosas de la base de datos y corrigiendo lo que nos dijo el ingeniero 
+## BITACORA 03/12/26
+En esta semana teníamos programada la presentación del proyecto final. Sin embargo, antes de la entrega nos faltaba mejorar el README y la bitácora, por lo que en la tarde nos reunimos con los compañeros para corregir la redacción, ordenar los avances y dejar el documento listo para la presentación.
+## Conclusion
+Cierre y revisión final del proyecto, con el README y la bitácora actualizados para la presentación final.
