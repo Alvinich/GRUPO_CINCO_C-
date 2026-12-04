@@ -64,6 +64,15 @@ GRUPO_CINCO_C-\
 
 1. Asegúrese de que el servicio de *MySQL* esté activo en su equipo y abra *MySQL Workbench* iniciando sesión en su conexión local (localhost, usuario root).
 eso puede editar en el archivo conexion1.py para hacer la conexion a la base de datos 
+2. Abre MySQL Workbench y haz doble clic en tu conexión local (por ejemplo, Local instance MySQL80).
+3. En el menú superior, ve a File → Open SQL Script...
+4. Busca y selecciona los archivo .sql (ddbb.donaciones.sql y datos.sql(10 datos para rellenar))Ejecutar el script completo.
+6. Asegúrate de no tener ningún texto seleccionado (si hay algo marcado en azul, Workbench solo ejecutará esa parte).
+7. Haz clic en el ícono del rayo amarillo (arriba de la pestaña del código) o presiona Ctrl + Shift + Enter y espera a que termine de correr y revisa el panel inferior (Action Output) para confirmar que las líneas terminen con una marca verde (✓).
+9. Ver la base de datos en el panel izquierdo
+10. Mira el panel Schemas a la izquierda.
+11. Haz clic en el ícono de actualizar (dos flechas formando un círculo, arriba de SCHEMAS).
+12. Despliega tu base de datos y su carpeta Tables para ver todas las tablas cargadas.
 
 ### script para conectar a la base de datos
 
