@@ -5,6 +5,7 @@ from tkinter import messagebox, ttk
 from mysql.connector import Error
 from tkcalendar import DateEntry
 
+import reporte
 from conexion1 import guardar_compromiso, listar_programas
 
 AZUL = "#00A0D6"
@@ -27,7 +28,7 @@ def abrir(padre, id_donante=None, id_programa=None):
     except ValueError:
         prog_id = 1
 
-    # Obtener desde la base de datos el nombre y aldea actualizados del programa elegido
+    # Obtener desde MySQL el nombre y aldea reales del programa seleccionado
     nombre_programa = f"Programa #{prog_id}"
     try:
         for pid, nom, ald in listar_programas():
@@ -77,7 +78,7 @@ def abrir(padre, id_donante=None, id_programa=None):
     tk.Label(der, text="Revisa tu programa asignado y configura tu aporte.",
              bg=BLANCO, fg="#666666", font=("Arial", 10)).pack(anchor="w", pady=(2, 10))
 
-    # --- TARJETA SUPERIOR FIJA (NO MODIFICABLE: PROGRAMA/ALDEA + ID DONANTE AL LADO) ---
+    # --- TARJETA SUPERIOR FIJA (SOLO LECTURA: PROGRAMA/ALDEA + ID DONANTE AL LADO) ---
     tarjeta_info = tk.Frame(der, bg=FONDO_TARJETA, highlightbackground=AZUL, highlightthickness=1)
     tarjeta_info.pack(fill="x", pady=(0, 12), ipady=6, ipadx=10)
 
@@ -139,8 +140,8 @@ def abrir(padre, id_donante=None, id_programa=None):
     combo_estado.pack(fill="x", pady=(2, 0), ipady=2)
     combo_estado.current(0)
 
-    # 4. Calendario interactivo (solo fechas después de hoy y formato DD,MM,AAAA)
-    tk.Label(der, text="4. Fecha de inicio (elije la fecha de hoy y posterior):",
+    # 4. Calendario interactivo desde mañana (28) sin saltar al 30 y sin escritura manual
+    tk.Label(der, text="4. Fecha de inicio (elige en el calendario, posterior a hoy):",
              bg=BLANCO, font=("Arial", 10, "bold")).pack(anchor="w", pady=(10, 3))
 
     manana = date.today() + timedelta(days=1)
@@ -205,10 +206,12 @@ def abrir(padre, id_donante=None, id_programa=None):
             return
 
         fecha_sql = fecha_seleccionada.strftime("%Y-%m-%d")
+        id_don_int = int(id_donante)
 
+        # Guardar en MySQL: solo si esto tiene éxito, avanza a Reportes
         try:
             guardar_compromiso(
-                int(id_donante),
+                id_don_int,
                 prog_id,
                 monto,
                 combo_frecuencia.get(),
@@ -220,11 +223,15 @@ def abrir(padre, id_donante=None, id_programa=None):
             return
 
         messagebox.showinfo(
-            "¡Compromiso creado!",
-            f"Programa: {nombre_programa}\nMonto: Bs. {monto:.2f}\nFecha inicio: {cal_fecha.get()}",
+            "¡Compromiso registrado!",
+            f"Programa: {nombre_programa}\n"
+            f"Monto: Bs. {monto:.2f}\n"
+            f"Fecha inicio: {cal_fecha.get()}\n\n"
+            "Continuando a la pantalla de Reportes...",
             parent=ventana
         )
         ventana.destroy()
+        reporte.abrir(padre, id_donante=id_don_int)
 
     tk.Button(der, text="¡CREAR MI COMPROMISO!", bg=AZUL, fg=BLANCO,
               font=("Arial", 12, "bold"), pady=10,
