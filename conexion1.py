@@ -8,7 +8,7 @@ def conectar():
     return mysql.connector.connect(
         host="localhost",
         user="root",
-        password="Jossdann945",
+        password="tu_contraseña_aqui",
         database="donaciones",
         port=3306,
         use_pure=True,
