@@ -20,7 +20,6 @@ ROSADO = "#F8C8DC"
 FONDO = "#F7F9FC"
 BLANCO = "white"
 
-
 def calcular_matrices(filas_donantes, pagos_donante):
     # 1. Matriz trimestral: cada fila es un donante (Mes 1, Mes 2, Mes 3)
     matriz = []
@@ -93,7 +92,6 @@ def calcular_matrices(filas_donantes, pagos_donante):
         "pagado": pagado,
         "diferencia": diferencia,
     }
-
 
 def abrir(padre, id_donante=None):
     if id_donante is None or not str(id_donante).isdigit():
@@ -174,8 +172,47 @@ def abrir(padre, id_donante=None):
     tk.Label(der, text="📊 Resultado del Informe Matemático", bg=FONDO, font=("Arial", 14, "bold")).pack(anchor="w")
     tk.Label(der, text="Donantes por aldea, matriz trimestral, gastos, Márkov y conciliación.", bg=FONDO, fg="#666666", font=("Arial", 9)).pack(anchor="w", pady=(0, 8))
 
-    salida = tk.Text(der, font=("Consolas", 10), bg=BLANCO)
-    salida.pack(fill="both", expand=True)
+    # ===== TABLAS EN LUGAR DEL TEXT =====
+    def hacer_tabla(padre, titulo, columnas, anchos):
+        tk.Label(padre, text=titulo, bg=FONDO, font=("Arial", 10, "bold"), fg=AZUL_OSCURO).pack(anchor="w", pady=(10, 2))
+        tabla = ttk.Treeview(padre, columns=columnas, show="headings", height=4)
+        for col, anc in zip(columnas, anchos):
+            tabla.heading(col, text=col)
+            tabla.column(col, width=anc, anchor="center")
+        tabla.pack(fill="x")
+        return tabla
+
+    canvas = tk.Canvas(der, bg=FONDO, highlightthickness=0)
+    scroll = tk.Scrollbar(der, orient="vertical", command=canvas.yview)
+    scroll.pack(side="right", fill="y")
+    canvas.pack(side="left", fill="both", expand=True)
+    canvas.configure(yscrollcommand=scroll.set)
+
+    contenido = tk.Frame(canvas, bg=FONDO)
+    canvas.create_window((0, 0), window=contenido, anchor="nw")
+    contenido.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
+
+    tabla_donantes = hacer_tabla(contenido, "1. DONANTES EN ESTA ALDEA",
+        ("ID", "Nombre", "Depto", "Monto", "Frecuencia", "Estado"), (40, 130, 90, 80, 90, 90))
+    tabla_matriz = hacer_tabla(contenido, "2. MATRIZ TRIMESTRAL (Bs.)",
+        ("Donante", "Mes 1", "Mes 2", "Mes 3", "Total"), (150, 80, 80, 80, 90))
+    tabla_gastos = hacer_tabla(contenido, "3. DISTRIBUCIÓN DEL GASTO SOCIAL",
+        ("Concepto", "Porcentaje", "Monto"), (150, 100, 120))
+    tabla_markov = hacer_tabla(contenido, "4. PROYECCIÓN MÁRKOV (%)",
+        ("Momento", "Activos", "Pausados", "Cancelados"), (110, 90, 90, 90))
+    tabla_conc = hacer_tabla(contenido, "5. CONCILIACIÓN",
+        ("Concepto", "Monto"), (220, 130))
+
+    lbl_total = tk.Label(contenido, text="", bg=FONDO, font=("Arial", 10, "bold"), fg=AZUL_OSCURO)
+    lbl_total.pack(anchor="w", pady=(8, 0))
+    lbl_obs = tk.Label(contenido, text="", bg=FONDO, font=("Arial", 9), wraplength=520, justify="left")
+    lbl_obs.pack(anchor="w", pady=(4, 2))
+    lbl_hist = tk.Label(contenido, text="", bg=FONDO, font=("Arial", 8), fg="#666666", wraplength=520, justify="left")
+    lbl_hist.pack(anchor="w", pady=(2, 10))
+
+    def limpiar(tabla):
+        for item in tabla.get_children():
+            tabla.delete(item)
 
     def actualizar(guardar=False):
         nonlocal historial
@@ -189,9 +226,17 @@ def abrir(padre, id_donante=None):
             filas_aldea = listar_donantes_por_programa(id_prog)
             res = calcular_matrices(filas_aldea, pagos_don)
         except Exception as exc:
-            salida.delete("1.0", tk.END)
-            salida.insert("1.0", f"Error al calcular: {exc}")
+            messagebox.showerror("Error", f"Error al calcular: {exc}", parent=win)
             return
+
+        # Texto que se guarda en BD (igual que antes, pero ya no se muestra)
+        m1 = res["tot_meses"][0]
+        ga, ge, gs = res["gastos"]
+        ca, cp, cc = res["conteo"]
+        va, vp, vc = res["v_inicial"]
+        m1a, m1p, m1c = res["m1_markov"]
+        m6a, m6p, m6c = res["m6_markov"]
+        estado_conc = "CUADRADO" if res["diferencia"] == 0 else "PENDIENTE DE COBRO"
 
         lineas = [
             "===================================================================",
@@ -200,7 +245,6 @@ def abrir(padre, id_donante=None):
             "",
             f"1. DONANTES EN ESTA ALDEA ({len(res['etiquetas'])}):",
         ]
-
         if res["etiquetas"]:
             for did, nombre, depto, aldea, monto, freq, estado in res["etiquetas"]:
                 lineas.append(f"  • {nombre} (ID #{did} | {depto}) -> Aldea {aldea} | Bs. {monto:.2f} ({freq}) [{estado.upper()}]")
@@ -213,24 +257,15 @@ def abrir(padre, id_donante=None):
             "  Donante          Mes 1      Mes 2      Mes 3      Total",
             "  -----------------------------------------------------------",
         ])
-
         if res["matriz"]:
             for (did, nombre, *_), (f1, f2, f3), tf in zip(res["etiquetas"], res["matriz"], res["tot_filas"]):
                 etiq = f"#{did} {nombre[:11]:<11}"
                 lineas.append(f"  {etiq}  {f1:8.2f}   {f2:8.2f}   {f3:8.2f}   Bs. {tf:8.2f}")
-            m1, m2, m3 = res["tot_meses"]
+            mm1, mm2, mm3 = res["tot_meses"]
             lineas.append("  -----------------------------------------------------------")
-            lineas.append(f"  TOTAL MES      {m1:8.2f}   {m2:8.2f}   {m3:8.2f}   Bs. {res['tot_trimestre']:8.2f}")
+            lineas.append(f"  TOTAL MES      {mm1:8.2f}   {mm2:8.2f}   {mm3:8.2f}   Bs. {res['tot_trimestre']:8.2f}")
         else:
             lineas.append("  (Sin aportes registrados en esta aldea)")
-
-        m1 = res["tot_meses"][0]
-        ga, ge, gs = res["gastos"]
-        ca, cp, cc = res["conteo"]
-        va, vp, vc = res["v_inicial"]
-        m1a, m1p, m1c = res["m1_markov"]
-        m6a, m6p, m6c = res["m6_markov"]
-        estado_conc = "CUADRADO" if res["diferencia"] == 0 else "PENDIENTE DE COBRO"
 
         lineas.extend([
             "",
@@ -242,7 +277,7 @@ def abrir(padre, id_donante=None):
             "4. PROYECCIÓN DE RETENCIÓN (CADENA DE MÁRKOV):",
             f"  • Conteo real -> Activos: {ca} | Pausados: {cp} | Cancelados: {cc}",
             f"  • Inicial     -> Activos: {va:.1f}% | Pausados: {vp:.1f}% | Cancelados: {vc:.1f}%",
-                        f"  • Mes 1       -> Activos: {m1a:.1f}% | Pausados: {m1p:.1f}% | Cancelados: {m1c:.1f}%",
+            f"  • Mes 1       -> Activos: {m1a:.1f}% | Pausados: {m1p:.1f}% | Cancelados: {m1c:.1f}%",
             f"  • Mes 6       -> Activos: {m6a:.1f}% | Pausados: {m6p:.1f}% | Cancelados: {m6c:.1f}%",
             "",
             "5. CONCILIACIÓN DE MATRICES (A - B):",
@@ -252,7 +287,6 @@ def abrir(padre, id_donante=None):
             "",
             f"OBSERVACIONES: {nota}",
         ])
-
         texto_final = "\n".join(lineas)
 
         if guardar:
@@ -263,13 +297,41 @@ def abrir(padre, id_donante=None):
             except Error as err:
                 messagebox.showerror("Error BD", str(err), parent=win)
 
-        if historial:
-            texto_final += "\n\nHISTORIAL DE REPORTES GUARDADOS:\n"
-            for rid, rprog, rfec, _ in historial[:5]:
-                texto_final += f"  • Reporte #{rid} | {rfec} | {rprog}\n"
+        # --- LLENAR TABLAS EN PANTALLA ---
+        limpiar(tabla_donantes)
+        for did, nombre, depto, aldea, monto, freq, estado in res['etiquetas']:
+            tabla_donantes.insert("", "end", values=(did, nombre, depto, f"{monto:.2f}", freq, estado.upper()))
+        if not res['etiquetas']:
+            tabla_donantes.insert("", "end", values=("", "Sin donantes en esta aldea", "", "", "", ""))
 
-        salida.delete("1.0", tk.END)
-        salida.insert("1.0", texto_final)
+        limpiar(tabla_matriz)
+        for (did, nombre, *_), (f1, f2, f3), tf in zip(res['etiquetas'], res['matriz'], res['tot_filas']):
+            tabla_matriz.insert("", "end", values=(f"#{did} {nombre}", f"{f1:.2f}", f"{f2:.2f}", f"{f3:.2f}", f"{tf:.2f}"))
+        tabla_matriz.insert("", "end", values=("TOTAL", f"{res['tot_meses'][0]:.2f}", f"{res['tot_meses'][1]:.2f}", f"{res['tot_meses'][2]:.2f}", f"{res['tot_trimestre']:.2f}"))
+
+        limpiar(tabla_gastos)
+        tabla_gastos.insert("", "end", values=("Alimentación", "50%", f"{ga:.2f}"))
+        tabla_gastos.insert("", "end", values=("Educación", "30%", f"{ge:.2f}"))
+        tabla_gastos.insert("", "end", values=("Salud", "20%", f"{gs:.2f}"))
+
+        limpiar(tabla_markov)
+        tabla_markov.insert("", "end", values=("Inicial", f"{va:.1f}%", f"{vp:.1f}%", f"{vc:.1f}%"))
+        tabla_markov.insert("", "end", values=("Mes 1", f"{m1a:.1f}%", f"{m1p:.1f}%", f"{m1c:.1f}%"))
+        tabla_markov.insert("", "end", values=("Mes 6", f"{m6a:.1f}%", f"{m6p:.1f}%", f"{m6c:.1f}%"))
+
+        limpiar(tabla_conc)
+        tabla_conc.insert("", "end", values=("Comprometido (A)", f"{m1:.2f}"))
+        tabla_conc.insert("", "end", values=("Pagos exitosos (B)", f"{res['pagado']:.2f}"))
+        tabla_conc.insert("", "end", values=(f"Diferencia ({estado_conc})", f"{res['diferencia']:.2f}"))
+
+        lbl_total.config(text=f"Total trimestre: Bs. {res['tot_trimestre']:.2f}  |  Conteo: Activos {ca} | Pausados {cp} | Cancelados {cc}")
+        lbl_obs.config(text=f"OBSERVACIONES: {nota}")
+
+        if historial:
+            txt_hist = "HISTORIAL:\n" + "\n".join([f"  • Reporte #{rid} | {rfec} | {rprog}" for rid, rprog, rfec, _ in historial[:5]])
+            lbl_hist.config(text=txt_hist)
+        else:
+            lbl_hist.config(text="")
 
     combo_prog.bind("<<ComboboxSelected>>", lambda _e: actualizar(False))
 
