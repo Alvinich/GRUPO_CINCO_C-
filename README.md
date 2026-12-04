@@ -16,7 +16,6 @@ El objetivo principal es tener el programa para registrar a los padrinos en el s
 | 3 | Fabian Chuquimia Alvaro Marvin | Developer | @Alvinich |
 | 4 | Cori Copa Cristian Josue | Líder de Documentación, Developer | @josuecoricopa |
 | 5 | Alcoreza Mamani Pablo Sebastian | Snakero, Developer | @Sebas160710 |
-| 5 | Alcoreza Mamani Pablo Sebastian | Snikero, Developer | @Sebas160710 |
 
 ## Instalación paso a paso (Windows + MySQL Workbench + Python + aplicaciones)
 
