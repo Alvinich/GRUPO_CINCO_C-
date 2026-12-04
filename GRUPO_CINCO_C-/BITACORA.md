@@ -106,5 +106,10 @@ mejorando algunas cosas de la base de datos y corrigiendo lo que nos dijo el ing
 ## conclusion
 afinacion del sistema con recomendacion del ingeniero y preparacion del sistema para presentacion en la parte de matematicasgit
 ## BITACORA 03/12/26
-en esta semana teniamos que presentar el proyecto final solo que nos faltaba mejorar el readme el lo trabjamos
-hoy con los compañeros en la tarde 
+En esta semana teníamos programada la presentación del proyecto final. 
+Sin embargo, antes de la entrega nos faltaba mejorar el README y la bitácora, 
+por lo que en la tarde nos reunimos con los compañeros para corregir la redacción, 
+ordenar los avances y dejar el documento listo para la presentación.
+
+## Conclusion
+Cierre y revisión final del proyecto, con el README y la bitácora actualizados para la presentación final.
