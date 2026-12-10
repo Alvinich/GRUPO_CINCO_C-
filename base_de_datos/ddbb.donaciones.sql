@@ -56,7 +56,6 @@ CREATE TABLE reporte (
     FOREIGN KEY (id_donante) REFERENCES donante(id_donante) ON DELETE CASCADE
 );
 
--- DATOS DE EJEMPLO PARA QUE TU PANTALLA NO SALGA VACÍA
 INSERT INTO donante (nombre, email, departamento, contrasena) VALUES
 ('Alvin', 'alvin@test.com', 'La Paz', '1234'),
 ('Maria', 'maria@test.com', 'Cochabamba', '1234');
