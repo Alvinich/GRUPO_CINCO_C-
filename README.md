@@ -47,19 +47,21 @@ Asegúrese de tener instaladas las siguientes herramientas en su equipo:
 
 Ya agregado los archivos su estructura principal debe quedar así:
 
-```text
 GRUPO_CINCO_C-\
 ├── base_de_datos\
+│   ├── datos.sql
 │   └── ddbb.donaciones.sql
-│   └── datos.sql
 ├── BITACORA.md
+├── README.md
 ├── compromiso.py
 ├── conexion1.py
+├── graficas.py
+├── login.py
+├── logo.png
 ├── main.py
 ├── programa.py
-├── README.md
 └── reporte.py
-```
+
 ## 2. Iniciar MySQL e instalar dependencias de Python
 
 1. Asegúrese de que el servicio de *MySQL* esté activo en su equipo y abra *MySQL Workbench* iniciando sesión en su conexión local (localhost, usuario root).
@@ -76,7 +78,7 @@ eso puede editar en el archivo conexion1.py para hacer la conexion a la base de 
 
 ### script para conectar a la base de datos
 
-primero buscar en el codigo al principio del archivo conexion1.py y que esta la parte (def conectar()) , debe encontrarse asi 
+primero buscar en el codigo al principio del archivo conexion1.py y que esta la parte (def conectar()) , debe encontrarse asi :
 ```python
 def conectar():
     return mysql.connector.connect(
