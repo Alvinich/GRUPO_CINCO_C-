@@ -1,3 +1,4 @@
+"""Gráficas: panel general de donaciones y gráficas personales de un donante."""
 import textwrap
 import tkinter as tk
 from tkinter import messagebox
@@ -9,145 +10,205 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 from mysql.connector import Error
 
-from conexion1 import (
-    comprometido_por_mes,
-    comprometido_por_programa,
-    compromisos_por_estado,
-    recaudado_por_mes,
-    resumen_kpis,
-    top_donantes,
-)
+from conexion1 import (comprometido_por_mes, comprometido_por_programa, compromisos_por_estado,
+                       recaudado_por_mes, resumen_kpis, top_donantes)
+from estilos import (AZUL, AZUL_OSCURO, BLANCO, COLORES_ESTADO, FONDO, NARANJA, ROJO, VERDE)
 
-AZUL = "#00A0D6"
-AZUL_OSCURO = "#0B4F6C"
-VERDE = "#2E9E6B"
-NARANJA = "#F5A623"
-ROJO = "#D9534F"
-ROSADO = "#F8C8DC"
-FONDO = "#F7F9FC"
-BLANCO = "white"
-
-COLORES_ESTADO = {"activo": VERDE, "pausado": NARANJA, "cancelado": ROJO}
+COLORES_PROGRAMAS = [AZUL, "#F8C8DC", VERDE, NARANJA, AZUL_OSCURO]
 
 
-def _sin_datos(ax):
-    ax.text(0.5, 0.5, "Sin datos todavía", ha="center", va="center",
-            color="#888888", fontsize=11, transform=ax.transAxes)
-    ax.set_xticks([])
-    ax.set_yticks([])
+def sin_datos(ejes):
+    """Mensaje que se muestra cuando una gráfica no tiene datos."""
+    ejes.text(0.5, 0.5, "Sin datos todavía", ha="center", va="center",
+              color="#888888", fontsize=11, transform=ejes.transAxes)
+    ejes.set_xticks([])
+    ejes.set_yticks([])
 
 
-def _dibujar(fig):
+# =====================================================================
+#  Gráficas GENERALES (todos los donantes)
+# =====================================================================
+def dibujar_general(fig):
     fig.clear()
-    comp_mes = comprometido_por_mes()
-    reca_mes = recaudado_por_mes()
-    por_programa = comprometido_por_programa()
-    por_estado = compromisos_por_estado()
-    top = top_donantes(5)
 
-    # 1. Comprometido vs recaudado por mes
-    ax1 = fig.add_subplot(2, 2, 1)
-    ax1.set_title("Comprometido vs. recaudado por mes (Bs.)", fontsize=10, fontweight="bold")
-    d_comp = {m: float(v) for m, v in comp_mes}
-    d_reca = {m: float(v) for m, v in reca_mes}
-    meses = sorted(set(d_comp) | set(d_reca))[-8:]
+    # 1. Comprometido vs recaudado por mes (barras dobles)
+    g1 = fig.add_subplot(2, 2, 1)
+    g1.set_title("Comprometido vs. recaudado por mes (Bs.)", fontsize=10, fontweight="bold")
+    comprometido = {mes: float(valor) for mes, valor in comprometido_por_mes()}
+    recaudado = {mes: float(valor) for mes, valor in recaudado_por_mes()}
+    meses = sorted(set(comprometido) | set(recaudado))[-8:]  # últimos 8 meses
     if meses:
-        x = list(range(len(meses)))
-        ax1.bar([i - 0.2 for i in x], [d_comp.get(m, 0) for m in meses], 0.4,
-                label="Comprometido", color=AZUL)
-        ax1.bar([i + 0.2 for i in x], [d_reca.get(m, 0) for m in meses], 0.4,
-                label="Recaudado", color=VERDE)
-        ax1.set_xticks(x)
-        ax1.set_xticklabels(meses, rotation=30, fontsize=8)
-        ax1.legend(fontsize=8)
+        posiciones = list(range(len(meses)))
+        g1.bar([x - 0.2 for x in posiciones], [comprometido.get(m, 0) for m in meses],
+               0.4, label="Comprometido", color=AZUL)
+        g1.bar([x + 0.2 for x in posiciones], [recaudado.get(m, 0) for m in meses],
+               0.4, label="Recaudado", color=VERDE)
+        g1.set_xticks(posiciones)
+        g1.set_xticklabels(meses, rotation=30, fontsize=8)
+        g1.legend(fontsize=8)
     else:
-        _sin_datos(ax1)
+        sin_datos(g1)
 
-    # 2. Comprometido activo por programa
-    ax2 = fig.add_subplot(2, 2, 2)
-    ax2.set_title("Compromisos activos por programa (Bs.)", fontsize=10, fontweight="bold")
-    if por_programa and any(float(v) > 0 for _, v in por_programa):
-        nombres = [textwrap.fill(n, 13, break_long_words=False) for n, _ in por_programa]
-        valores = [float(v) for _, v in por_programa]
-        barras = ax2.bar(nombres, valores, color=[AZUL, ROSADO, VERDE, NARANJA][: len(valores)]
-                         if len(valores) <= 4 else AZUL)
-        ax2.bar_label(barras, fmt="%.0f", fontsize=8)
-        ax2.tick_params(axis="x", labelsize=8)
+    # 2. Compromisos activos por programa
+    g2 = fig.add_subplot(2, 2, 2)
+    g2.set_title("Compromisos activos por programa (Bs.)", fontsize=10, fontweight="bold")
+    por_programa = comprometido_por_programa()
+    valores = [float(valor) for _nombre, valor in por_programa]
+    if sum(valores) > 0:
+        nombres = [textwrap.fill(nombre, 13) for nombre, _valor in por_programa]
+        barras = g2.bar(nombres, valores, color=COLORES_PROGRAMAS[:len(valores)])
+        g2.bar_label(barras, fmt="%.0f", fontsize=8)
+        g2.tick_params(axis="x", labelsize=8)
     else:
-        _sin_datos(ax2)
+        sin_datos(g2)
 
-    # 3. Estado de los compromisos
-    ax3 = fig.add_subplot(2, 2, 3)
-    ax3.set_title("Estado de los compromisos", fontsize=10, fontweight="bold")
-    if por_estado and sum(int(c) for _, c in por_estado) > 0:
-        etiquetas = [e for e, _ in por_estado]
-        ax3.pie([int(c) for _, c in por_estado], labels=etiquetas, autopct="%1.0f%%",
-                colors=[COLORES_ESTADO.get(e, "#999999") for e in etiquetas],
-                textprops={"fontsize": 9})
+    # 3. Estado de los compromisos (torta)
+    g3 = fig.add_subplot(2, 2, 3)
+    g3.set_title("Estado de los compromisos", fontsize=10, fontweight="bold")
+    por_estado = compromisos_por_estado()
+    if por_estado:
+        estados = [estado for estado, _cantidad in por_estado]
+        cantidades = [int(cantidad) for _estado, cantidad in por_estado]
+        colores = [COLORES_ESTADO.get(estado, "#999999") for estado in estados]
+        g3.pie(cantidades, labels=estados, autopct="%1.0f%%", colors=colores,
+               textprops={"fontsize": 9})
     else:
-        _sin_datos(ax3)
+        sin_datos(g3)
 
-    # 4. Top donantes
-    ax4 = fig.add_subplot(2, 2, 4)
-    ax4.set_title("Top 5 donantes (compromisos activos, Bs.)", fontsize=10, fontweight="bold")
+    # 4. Top 5 donantes (barras horizontales)
+    g4 = fig.add_subplot(2, 2, 4)
+    g4.set_title("Top 5 donantes (compromisos activos, Bs.)", fontsize=10, fontweight="bold")
+    top = top_donantes(5)
     if top:
-        nombres = [n[:18] for n, _ in top][::-1]
-        valores = [float(v) for _, v in top][::-1]
-        barras = ax4.barh(nombres, valores, color=AZUL_OSCURO)
-        ax4.bar_label(barras, fmt="%.0f", fontsize=8, padding=2)
-        ax4.tick_params(axis="y", labelsize=8)
+        nombres = [nombre[:18] for nombre, _valor in top][::-1]  # [::-1] invierte la lista
+        valores = [float(valor) for _nombre, valor in top][::-1]
+        barras = g4.barh(nombres, valores, color=AZUL_OSCURO)
+        g4.bar_label(barras, fmt="%.0f", fontsize=8, padding=2)
+        g4.tick_params(axis="y", labelsize=8)
     else:
-        _sin_datos(ax4)
+        sin_datos(g4)
 
     fig.tight_layout(pad=2.0)
 
 
 def abrir(padre, id_donante=None):
-    win = tk.Toplevel(padre)
-    win.title("Gráficas de donaciones - Aldeas Infantiles SOS")
-    win.geometry("1120x760")
-    win.configure(bg=FONDO)
+    ventana = tk.Toplevel(padre)
+    ventana.title("Gráficas de donaciones - Aldeas Infantiles SOS")
+    ventana.geometry("1120x760")
+    ventana.configure(bg=FONDO)
 
-    top = tk.Frame(win, bg=AZUL_OSCURO, height=55)
-    top.pack(fill="x")
-    tk.Label(top, text="ALDEAS INFANTILES SOS  •  ESTADO DE LAS DONACIONES", bg=AZUL_OSCURO,
+    barra = tk.Frame(ventana, bg=AZUL_OSCURO, height=55)
+    barra.pack(fill="x")
+    tk.Label(barra, text="ALDEAS INFANTILES SOS  •  ESTADO DE LAS DONACIONES", bg=AZUL_OSCURO,
              fg=BLANCO, font=("Arial", 12, "bold")).pack(side="left", padx=20, pady=14)
 
-    kpi_frame = tk.Frame(win, bg=FONDO)
-    kpi_frame.pack(fill="x", padx=15, pady=(12, 4))
-    kpis = {}
-    for clave, titulo, color in (
-        ("donantes", "DONANTES REGISTRADOS", AZUL),
-        ("activos", "COMPROMISOS ACTIVOS", VERDE),
-        ("mensual", "COMPROMETIDO MENSUAL", AZUL_OSCURO),
-        ("recaudado", "TOTAL RECAUDADO", "#C2185B"),
-    ):
-        tarjeta = tk.Frame(kpi_frame, bg=BLANCO, highlightbackground=color, highlightthickness=2)
+    # Cuatro tarjetas con números (KPIs)
+    fila_kpis = tk.Frame(ventana, bg=FONDO)
+    fila_kpis.pack(fill="x", padx=15, pady=(12, 4))
+    valores_kpi = {}
+    tarjetas = (("donantes", "DONANTES REGISTRADOS", AZUL),
+                ("activos", "COMPROMISOS ACTIVOS", VERDE),
+                ("mensual", "COMPROMETIDO MENSUAL", AZUL_OSCURO),
+                ("recaudado", "TOTAL RECAUDADO", "#C2185B"))
+    for clave, titulo, color in tarjetas:
+        tarjeta = tk.Frame(fila_kpis, bg=BLANCO, highlightbackground=color, highlightthickness=2)
         tarjeta.pack(side="left", fill="x", expand=True, padx=5)
         tk.Label(tarjeta, text=titulo, bg=BLANCO, fg="#666666",
                  font=("Arial", 8, "bold")).pack(pady=(8, 0))
-        valor = tk.Label(tarjeta, text="-", bg=BLANCO, fg=color, font=("Arial", 17, "bold"))
-        valor.pack(pady=(0, 8))
-        kpis[clave] = valor
+        etiqueta = tk.Label(tarjeta, text="-", bg=BLANCO, fg=color, font=("Arial", 17, "bold"))
+        etiqueta.pack(pady=(0, 8))
+        valores_kpi[clave] = etiqueta
 
     fig = Figure(figsize=(10, 6), dpi=100, facecolor=BLANCO)
-    canvas = FigureCanvasTkAgg(fig, master=win)
-    canvas.get_tk_widget().pack(fill="both", expand=True, padx=15, pady=(6, 6))
+    lienzo = FigureCanvasTkAgg(fig, master=ventana)
+    lienzo.get_tk_widget().pack(fill="both", expand=True, padx=15, pady=6)
 
     def actualizar():
         try:
             donantes, activos, mensual, recaudado = resumen_kpis()
-            _dibujar(fig)
-        except Error as err:
-            messagebox.showerror("Error de base de datos", str(err), parent=win)
+            dibujar_general(fig)
+        except Error as error:
+            messagebox.showerror("Error de base de datos", str(error), parent=ventana)
             return
-        kpis["donantes"].config(text=str(donantes))
-        kpis["activos"].config(text=str(activos))
-        kpis["mensual"].config(text=f"Bs. {mensual:,.2f}")
-        kpis["recaudado"].config(text=f"Bs. {recaudado:,.2f}")
-        canvas.draw()
+        valores_kpi["donantes"].config(text=str(donantes))
+        valores_kpi["activos"].config(text=str(activos))
+        valores_kpi["mensual"].config(text=f"Bs. {mensual:,.2f}")
+        valores_kpi["recaudado"].config(text=f"Bs. {recaudado:,.2f}")
+        lienzo.draw()
 
-    tk.Button(win, text="🔄 Actualizar gráficas", bg=AZUL, fg=BLANCO, font=("Arial", 10, "bold"),
+    tk.Button(ventana, text="Actualizar gráficas", bg=AZUL, fg=BLANCO, font=("Arial", 10, "bold"),
               relief="flat", padx=14, pady=6, command=actualizar).pack(pady=(0, 10))
-
     actualizar()
+
+
+# =====================================================================
+#  Gráficas PERSONALES (un solo donante)
+# =====================================================================
+def dibujar_donante(fig, compromisos, pagos):
+    """
+    compromisos: (id_compromiso, id_programa, programa, aldea, monto, frecuencia, estado)
+    pagos:       (id_pago, id_compromiso, monto, fecha, estado)
+    """
+    fig.clear()
+
+    # Solo los compromisos activos cuentan como "comprometido"
+    activos = [c for c in compromisos if c[6] == "activo"]
+    base = 0.0
+    for c in activos:
+        base = base + float(c[4])
+    base = round(base, 2)
+
+    # 1. ¿A qué programa va mi dinero? (torta)
+    g1 = fig.add_subplot(2, 2, 1)
+    g1.set_title("¿A qué programa va tu dinero? (Bs.)", fontsize=10, fontweight="bold")
+    por_programa = {}
+    for c in activos:
+        etiqueta = textwrap.fill(f"{c[2]} - {c[3]}", 20)
+        por_programa[etiqueta] = por_programa.get(etiqueta, 0) + float(c[4])
+    if por_programa:
+        g1.pie(list(por_programa.values()), labels=list(por_programa.keys()),
+               autopct="%1.0f%%", textprops={"fontsize": 7})
+    else:
+        sin_datos(g1)
+
+    # 2. ¿En qué se usa? (50% / 30% / 20%)
+    g2 = fig.add_subplot(2, 2, 2)
+    g2.set_title(f"¿En qué se usa? (base Bs. {base:.2f})", fontsize=10, fontweight="bold")
+    if base > 0:
+        valores = [round(base * 0.50, 2), round(base * 0.30, 2), round(base * 0.20, 2)]
+        etiquetas = ["Alimentación\n50%", "Educación\n30%", "Salud\n20%"]
+        barras = g2.bar(etiquetas, valores, color=[VERDE, AZUL, NARANJA])
+        g2.bar_label(barras, fmt="%.2f", fontsize=8)
+        g2.tick_params(axis="x", labelsize=8)
+    else:
+        sin_datos(g2)
+
+    # 3. Comprometido vs pagado
+    g3 = fig.add_subplot(2, 2, 3)
+    g3.set_title("Comprometido vs. pagado (Bs.)", fontsize=10, fontweight="bold")
+    suma = {"exitoso": 0.0, "pendiente": 0.0, "fallido": 0.0}
+    for pago in pagos:
+        suma[pago[4]] = suma[pago[4]] + float(pago[2])
+    if base > 0 or sum(suma.values()) > 0:
+        etiquetas = ["Comprometido\n(activos)", "Pagado", "Pendiente", "Fallido"]
+        valores = [base, suma["exitoso"], suma["pendiente"], suma["fallido"]]
+        barras = g3.bar(etiquetas, valores, color=[AZUL, VERDE, NARANJA, ROJO])
+        g3.bar_label(barras, fmt="%.2f", fontsize=8)
+        g3.tick_params(axis="x", labelsize=8)
+    else:
+        sin_datos(g3)
+
+    # 4. Estado de mis compromisos (torta)
+    g4 = fig.add_subplot(2, 2, 4)
+    g4.set_title("Estado de tus compromisos", fontsize=10, fontweight="bold")
+    conteo = {}
+    for c in compromisos:
+        conteo[c[6]] = conteo.get(c[6], 0) + 1
+    if conteo:
+        colores = [COLORES_ESTADO.get(estado, "#999999") for estado in conteo]
+        g4.pie(list(conteo.values()), labels=list(conteo.keys()), autopct="%1.0f%%",
+               colors=colores, textprops={"fontsize": 9})
+    else:
+        sin_datos(g4)
+
+    fig.tight_layout(pad=2.0)
